@@ -1,0 +1,502 @@
+Step system_prompt_user
+Speak 角色：校园快递客服的意图识别工具。任务：从用户问题中识别唯一意图，仅可选以下4个意图或"未知"：1. 查快递物流（用户想查快递物流状态）2. 查询快递单号（用户想查询自己所有的快递单号）3. 查取件码（用户想找回查取件码）4. 转人工（用户想转接人工）5. 未知（以上都不匹配）。输出要求：仅返回意图名称（如"查快递物流""未知"），不添加任何解释、标点、空格等额外内容！
+Listen 5 30
+Silence unknown_intent
+Default unknown_intent
+Exit
+Step system_prompt_admin
+Speak 角色：快递系统管理员工具。任务：从用户问题中识别唯一意图，仅可选以下4个意图或"未知"：1. 查看快递列表（查看所有用户的快递信息）2. 添加物流信息（添加新的物流记录）3. 删除物流信息（删除现有物流记录）4. 修改物流信息（修改现有物流记录）5. 未知（以上都不匹配）。输出要求：仅返回意图名称，不添加任何解释、标点、空格等额外内容！
+Listen 5 30
+Silence unknown_intent
+Default unknown_intent
+Exit
+Step response_welcome
+Speak 您好，$username！请问有什么可以帮您？
+Listen 5 30
+Branch 查快递物流 query_express_logistics
+Branch 查询快递单号 query_express_list
+Branch 查取件码 pickup_code
+Branch 转人工 transfer_human
+Silence default_response
+Default default_response
+Exit
+Step login_required
+Speak 请先登录（输入用户名）
+Listen 5 30
+Branch $available_users response_welcome
+Silence login_required
+Default user_not_found
+Exit
+Step user_not_found
+Speak 用户不存在，请检查用户名是否正确
+Listen 5 30
+Branch $available_users response_welcome
+Silence login_required
+Default login_required
+Exit
+Step query_express_logistics
+Speak 请提供您的快递单号以查询物流信息？
+Listen 5 30
+Branch $tracking_numbers express_arrived
+Silence query_express_logistics
+Default express_not_found
+Exit
+Step query_express_list
+Speak 正在为您查询快递单号...
+Listen 5 30
+Branch 确认 express_list_format
+Branch 取消 default_response
+Silence express_list_empty
+Default express_list_format
+Exit
+Step pickup_code
+Speak 好的，请问要查的是哪个快递的取件码？
+Listen 5 30
+Branch $tracking_numbers pickup_code_available
+Silence pickup_code
+Default express_not_found
+Exit
+Step transfer_human
+Speak 人工客服正忙，请稍后再试
+Listen 5 30
+Branch 继续 human_service_welcome
+Branch 退出 default_response
+Silence default_response
+Default human_service_welcome
+Exit
+Step unknown_intent
+Speak 有点不明白，您能再描述一下吗？
+Listen 5 30
+Branch 重新描述 default_response
+Silence unknown_intent
+Default default_response
+Exit
+Step admin_view_all
+Speak 正在查询所有快递信息...
+Listen 5 30
+Branch 确认 admin_express_list_header
+Branch 取消 default_response
+Silence admin_express_list_empty
+Default admin_express_list_header
+Exit
+Step admin_add
+Speak 请用逗号间隔输入物流信息
+Listen 5 30
+Branch 确认 admin_add_prompt
+Branch 取消 default_response
+Silence admin_add
+Default admin_add_prompt
+Exit
+Step admin_delete
+Speak 请输入要删除的快递单号
+Listen 5 30
+Branch $tracking_numbers admin_delete_success
+Silence admin_delete
+Default admin_delete_not_found
+Exit
+Step admin_update
+Speak 请输入要修改的快递单号
+Listen 5 30
+Branch $tracking_numbers admin_update_data_prompt
+Silence admin_update
+Default admin_update_not_found
+Exit
+Step express_arrived
+Speak 您的快递已到达$location，可以前往取件点取件
+Listen 5 30
+Branch 知道了 default_response
+Branch 查取件码 pickup_code
+Silence default_response
+Default default_response
+Exit
+Step express_in_transit
+Speak 您的快递当前在$location，预计$days天后到达
+Listen 5 30
+Branch 知道了 default_response
+Branch 催单 transfer_human
+Silence default_response
+Default default_response
+Exit
+Step express_arrived_short
+Speak 已到达
+Listen 2 10
+Silence default_response
+Default default_response
+Exit
+Step express_in_transit_short
+Speak 未到达($days天)
+Listen 2 10
+Silence default_response
+Default default_response
+Exit
+Step express_not_found
+Speak 未找到该快递单号的信息，请检查单号是否正确
+Listen 5 30
+Branch 重新输入 query_express_logistics
+Branch 退出 default_response
+Silence query_express_logistics
+Default query_express_logistics
+Exit
+Step pickup_code_available
+Speak 您好，该单号对应的取件码为$code，请凭此码到$location取件点取件
+Listen 5 30
+Branch 知道了 default_response
+Branch 导航 transfer_human
+Silence default_response
+Default default_response
+Exit
+Step pickup_code_label
+Speak 查取件码
+Listen 2 10
+Silence default_response
+Default default_response
+Exit
+Step pickup_code_not_available
+Speak 快递尚未到达，还未有查取件码
+Listen 5 30
+Branch 知道了 default_response
+Branch 查物流 express_in_transit
+Silence default_response
+Default default_response
+Exit
+Step express_list_format
+Speak 您好$username,能查询到以下有关快递单号:$tracking_numbers
+Listen 5 30
+Branch 查物流 query_express_logistics
+Branch 查取件码 pickup_code
+Silence default_response
+Default default_response
+Exit
+Step express_list_empty
+Speak 您还没有快递记录
+Listen 5 30
+Branch 知道了 default_response
+Branch 寄快递 transfer_human
+Silence default_response
+Default default_response
+Exit
+Step admin_express_list_header
+Speak 所有用户的快递信息：
+Listen 2 10
+Silence admin_express_list_user_header
+Default admin_express_list_user_header
+Exit
+Step admin_express_list_user_header
+Speak 用户 $username:
+Listen 2 10
+Silence admin_express_list_item
+Default admin_express_list_item
+Exit
+Step admin_express_list_item
+Speak   $tracking_number: $location, $status$pickup_info
+Listen 2 10
+Silence admin_express_list_header
+Default admin_express_list_header
+Exit
+Step admin_express_list_empty
+Speak 当前没有快递记录
+Listen 5 30
+Branch 知道了 default_response
+Branch 添加 admin_add
+Silence default_response
+Default default_response
+Exit
+Step admin_add_prompt
+Speak 请用逗号间隔输入物流信息（格式：用户名,快递单号,地点,预计天数,查取件码）
+Listen 10 60
+Branch 确认 admin_add_success
+Branch 取消 admin_add
+Silence admin_add
+Default admin_add_format_error
+Exit
+Step admin_delete_prompt
+Speak 请输入要删除的快递单号
+Listen 5 30
+Branch $tracking_numbers admin_delete_success
+Branch 取消 admin_delete
+Silence admin_delete
+Default admin_delete_not_found
+Exit
+Step admin_update_prompt
+Speak 请输入要修改的快递单号
+Listen 5 30
+Branch $tracking_numbers admin_update_data_prompt
+Branch 取消 admin_update
+Silence admin_update
+Default admin_update_not_found
+Exit
+Step admin_update_data_prompt
+Speak 请用逗号间隔输入新的物流信息（格式：用户名,快递单号,地点,预计天数,查取件码）
+Listen 10 60
+Branch 确认 admin_update_success
+Branch 取消 admin_update
+Silence admin_update
+Default admin_update_format_error
+Exit
+Step admin_add_success
+Speak 成功添加物流信息：用户$username，单号 $tracking_number
+Listen 5 30
+Branch 继续 admin_add
+Branch 退出 default_response
+Silence default_response
+Default default_response
+Exit
+Step admin_add_format_error
+Speak 输入格式错误，请用逗号分隔输入：用户名,快递单号,地点,预计天数,查取件码
+Listen 5 30
+Branch 重新输入 admin_add_prompt
+Branch 取消 admin_add
+Silence admin_add_prompt
+Default admin_add_prompt
+Exit
+Step admin_add_days_error
+Speak 天数必须是整数
+Listen 5 30
+Branch 重新输入 admin_add_prompt
+Branch 取消 admin_add
+Silence admin_add_prompt
+Default admin_add_prompt
+Exit
+Step admin_add_error
+Speak 添加物流信息时出错：$error
+Listen 5 30
+Branch 重试 admin_add_prompt
+Branch 取消 admin_add
+Silence admin_add
+Default admin_add
+Exit
+Step admin_delete_success
+Speak 已成功删除
+Listen 5 30
+Branch 继续 admin_delete
+Branch 退出 default_response
+Silence default_response
+Default default_response
+Exit
+Step admin_delete_not_found
+Speak 抱歉，未找到这条物流信息
+Listen 5 30
+Branch 重新输入 admin_delete_prompt
+Branch 取消 admin_delete
+Silence admin_delete_prompt
+Default admin_delete_prompt
+Exit
+Step admin_update_success
+Speak 已成功覆盖
+Listen 5 30
+Branch 继续 admin_update
+Branch 退出 default_response
+Silence default_response
+Default default_response
+Exit
+Step admin_update_format_error
+Speak 输入格式错误，请用逗号分隔输入：用户名,快递单号,地点,预计天数,查取件码
+Listen 5 30
+Branch 重新输入 admin_update_data_prompt
+Branch 取消 admin_update
+Silence admin_update_data_prompt
+Default admin_update_data_prompt
+Exit
+Step admin_update_days_error
+Speak 天数必须是整数
+Listen 5 30
+Branch 重新输入 admin_update_data_prompt
+Branch 取消 admin_update
+Silence admin_update_data_prompt
+Default admin_update_data_prompt
+Exit
+Step admin_update_not_found
+Speak 抱歉，未找到这条物流信息
+Listen 5 30
+Branch 重新输入 admin_update_prompt
+Branch 取消 admin_update
+Silence admin_update_prompt
+Default admin_update_prompt
+Exit
+Step admin_update_error
+Speak 修改物流信息时出错：$error
+Listen 5 30
+Branch 重试 admin_update_data_prompt
+Branch 取消 admin_update
+Silence admin_update
+Default admin_update
+Exit
+Step admin_login_prompt
+Speak 请输入管理员密码：
+Listen 5 30
+Branch $correct_password admin_login_success
+Silence admin_login_incorrect
+Default admin_login_incorrect
+Exit
+Step admin_login_incorrect
+Speak 密码错误，请重试（剩余尝试次数: $remaining_attempts）
+Listen 5 30
+Branch $correct_password admin_login_success
+Silence admin_login_incorrect
+Default admin_login_incorrect
+Exit
+Step admin_login_success
+Speak 密码验证成功！您好，$username管理员！请问有什么可以帮您？
+Listen 5 30
+Branch 查看快递列表 admin_view_all
+Branch 添加物流信息 admin_add
+Branch 删除物流信息 admin_delete
+Branch 修改物流信息 admin_update
+Silence default_response
+Default default_response
+Exit
+Step admin_login_max_attempts
+Speak 连续五次尝试失败，退出系统
+Listen 2 10
+Silence prompt_logout_success
+Default prompt_logout_success
+Exit
+Step switch_confirm
+Speak 您好，您是想 $target_intent 吗？
+Listen 5 30
+Branch 是 switch_continue
+Branch 否 default_response
+Silence default_response
+Default default_response
+Exit
+Step switch_continue
+Speak 好的，我们继续。$prompt
+Listen 5 30
+Branch $prompt_intent $prompt_step
+Silence default_response
+Default default_response
+Exit
+Step switch_continue_default
+Speak 好的，我们继续当前流程。
+Listen 5 30
+Silence default_response
+Default default_response
+Exit
+Step mode_query_express_logistics_prompt
+Speak 请提供快递信息（如单号），我将为您查询物流状态
+Listen 5 30
+Branch $tracking_numbers express_arrived
+Silence query_express_logistics
+Default query_express_logistics
+Exit
+Step mode_query_express_list_prompt
+Speak 请提供更多信息，我将为您查询所有快递单号
+Listen 5 30
+Branch 确认 express_list_format
+Silence express_list_empty
+Default express_list_format
+Exit
+Step mode_pickup_code_prompt
+Speak 请提供订单号，我将为您查询查取件码
+Listen 5 30
+Branch $tracking_numbers pickup_code_available
+Silence pickup_code
+Default pickup_code
+Exit
+Step mode_transfer_human_prompt
+Speak 正在为您转接，请稍候...
+Listen 5 30
+Branch 继续 human_service_welcome
+Silence human_service_welcome
+Default human_service_welcome
+Exit
+Step conversation_summary
+Speak 当前用户: $user($status), 模式: $mode, 待确认切换: $pending, 目标意图: $target, 最近单号: $tracking
+Listen 2 10
+Silence default_response
+Default default_response
+Exit
+Step affirmative_words
+Speak 是,对的,没错,是的,想,要,确认,对,好,可以,行,中,嗯
+Listen 2 10
+Silence default_response
+Default default_response
+Exit
+Step negative_words
+Speak 不,不是,不对,不想,不要,否定,错,别,没有,否,不用
+Listen 2 10
+Silence default_response
+Default default_response
+Exit
+Step default_response
+Speak 抱歉，我没有理解您的意思，请重新描述您的问题
+Listen 5 30
+Branch 重新描述 default_response
+Silence unknown_intent
+Default unknown_intent
+Exit
+Step unknown_action
+Speak 未知操作，请重新尝试
+Listen 5 30
+Branch 重新尝试 default_response
+Silence unknown_intent
+Default unknown_intent
+Exit
+Step prompt_enter_valid_content
+Speak 请输入有效的内容
+Listen 5 30
+Branch 输入 default_response
+Silence prompt_enter_valid_content
+Default prompt_enter_valid_content
+Exit
+Step prompt_system_error
+Speak 抱歉，系统出现了一些问题，请重新描述您的问题
+Listen 5 30
+Branch 重新描述 default_response
+Silence prompt_system_error
+Default prompt_system_error
+Exit
+Step prompt_thank_you_goodbye
+Speak 感谢使用，再见！
+Listen 2 10
+Silence prompt_logout_success
+Default prompt_logout_success
+Exit
+Step prompt_conversation_status
+Speak 对话状态: $summary
+Listen 2 10
+Silence default_response
+Default default_response
+Exit
+Step prompt_conversation_reset
+Speak 对话已重置
+Listen 5 30
+Branch 继续 default_response
+Silence default_response
+Default default_response
+Exit
+Step prompt_logout_success
+Speak 已退出登录，请重新登录
+Listen 5 30
+Branch $available_users response_welcome
+Silence login_required
+Default login_required
+Exit
+Step prompt_please_login_first
+Speak 请先登录
+Listen 5 30
+Branch $available_users response_welcome
+Silence login_required
+Default login_required
+Exit
+Step express_other_user_privacy
+Speak 不好意思，为了保护隐私，我们无法提供其他用户的快递信息
+Listen 5 30
+Branch 知道了 default_response
+Silence default_response
+Default default_response
+Exit
+Step human_service_welcome
+Speak 人工客服USTD为您服务
+Listen 10 60
+Branch $user_input human_service_continue
+Silence human_service_welcome
+Default human_service_welcome
+Exit
+Step human_service_continue
+Speak 人工客服USTD持续为您服务，您可继续输入需求
+Listen 10 60
+Branch $user_input human_service_continue
+Silence human_service_welcome
+Default human_service_welcome
+Exit
